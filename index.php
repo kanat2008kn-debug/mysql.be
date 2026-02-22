@@ -1,19 +1,9 @@
-<?php
-
-	$database = "mydatafase";
-	$host = "127.0.0.1";
-	$port = "3306";
-	$user = "root";
-	$pass = "";
-	$dsn = "mysql:dbname={$database};host={$host};port={$port}";
-	$options = [
-	    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-	];
-	$connection = new PDO($dsn, $user, $pass, $options);
+<?php 
+	require 'db.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $sql = "SELECT * FROM `users`"; //WHERE `age` > 22"
-        $query = $connection->query($sql);
+        $sql = "SELECT * FROM `users` JOIN `companies` ON `companies`.`id` = `users`.`company_id`";
+		$query = $connection->query($sql);
         $users = $query->fetchAll();
         
         echo json_encode([
@@ -26,12 +16,14 @@
      if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $raw = file_get_contents('php://input');
         $data = json_decode($raw, true);
-		$sql = 'INSERT INTO `users` (`firstname`, `secondname`, `age`) VALUES (?, ?, ?)';
+		$sql = 'INSERT INTO `users` (`firstname`, `secondname`, `age`, `company_id`) VALUES (?, ?, ?, ?)';
 		$query = $connection->prepare($sql);
 		$result = $query->execute([
 			$data['firstname'], 
 			$data['secondname'], 
-			$data['age']]);
+			$data['age'],
+			$data['company_id'],
+			]);
         
 		echo json_encode([
 			'success' => true
@@ -56,13 +48,14 @@
 		$raw = file_get_contents('php://input');
 		$data = json_decode($raw, true);
 		
-		$sql = 'UPDATE `users` SET `firstname` = ?, `secondname` = ?, `age` = ? 
+		$sql = 'UPDATE `users` SET `firstname` = ?, `secondname` = ?, `age` = ?, `company_id` = ? 
 		WHERE `id` = ?';
 		$query = $connection->prepare($sql);
 		$result = $query->execute([
 			$data['firstname'], 
 			$data['secondname'], 
 			$data['age'],
+			$data['company_id'],
 			$data['id']
 		]);
 		
